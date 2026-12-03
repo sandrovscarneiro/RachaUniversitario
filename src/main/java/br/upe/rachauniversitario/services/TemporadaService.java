@@ -9,4 +9,5 @@ public interface TemporadaService {
     public TemporadaResponseDTO criarTemporada(String nomeTemporada);
     public List<TemporadaResponseDTO> buscarTemporadas();
     public TemporadaResponseDTO buscarTemporadaAtual();
+    public TemporadaResponseDTO buscarTemporada(Integer id);
 }

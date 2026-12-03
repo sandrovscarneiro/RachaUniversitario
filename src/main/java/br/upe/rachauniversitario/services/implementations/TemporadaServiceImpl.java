@@ -49,4 +49,11 @@ public class TemporadaServiceImpl implements TemporadaService {
     public List<TemporadaResponseDTO> buscarTemporadas(){
         return temporadaRepository.findAll().stream().map(TemporadaResponseDTO::fromEntity).toList();
     }
+
+    @Override
+    public TemporadaResponseDTO buscarTemporada(Integer id){
+        Temporada temporada = temporadaRepository.findById(id).orElse(null);
+        if(temporada==null){return null;}
+        return TemporadaResponseDTO.fromEntity(temporada);
+    }
 }
