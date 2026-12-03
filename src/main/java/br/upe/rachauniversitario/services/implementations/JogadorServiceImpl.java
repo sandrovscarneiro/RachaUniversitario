@@ -1,58 +1,70 @@
 package br.upe.rachauniversitario.services.implementations;
 
+import br.upe.rachauniversitario.DTOs.JogadorDTOs.JogadorRequestDTO;
+import br.upe.rachauniversitario.DTOs.JogadorDTOs.JogadorResponseDTO;
 import br.upe.rachauniversitario.entities.Carta;
 import br.upe.rachauniversitario.entities.Jogador;
-import br.upe.rachauniversitario.entities.Usuario;
 import br.upe.rachauniversitario.repositories.CartaRepository;
 import br.upe.rachauniversitario.repositories.JogadorRepository;
 import br.upe.rachauniversitario.services.JogadorService;
-import jakarta.transaction.Transactional;
-import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class JogadorServiceImpl implements JogadorService {
-    private final JogadorRepository jogadorRepository;
-    private final CartaRepository cartaRepository;
+
+    @Autowired
+    private JogadorRepository jogadorRepository;
+
+    @Autowired
+    private CartaRepository cartaRepository;
+
     @Override
     @Transactional
-    public Jogador criarJogador(Jogador jogador){
-        Jogador jogadorSalvo = jogadorRepository.save(jogador);
+    public JogadorResponseDTO criarJogador(JogadorRequestDTO dto) {
+        Jogador jogadorSalvo = jogadorRepository.save(dto.toEntity());
+
         Carta carta = new Carta();
         carta.setAll(50);
         carta.setJogador(jogadorSalvo);
         cartaRepository.save(carta);
-        return jogadorSalvo;
+
+        return JogadorResponseDTO.fromEntity(jogadorSalvo);
     }
+
     @Override
-    public List<Jogador> criarJogadores(List<Jogador> jogadores){
-        List<Jogador> jogadoresSalvos = jogadorRepository.saveAll(jogadores);
-        for(Jogador jogadorSalvo:jogadoresSalvos){
+    @Transactional
+    public List<JogadorResponseDTO> criarJogadores(List<JogadorRequestDTO> dtos) {
+        List<Jogador> jogadoresSalvos = jogadorRepository.saveAll(
+                dtos.stream().map(JogadorRequestDTO::toEntity).toList()
+        );
+
+        for (Jogador jogadorSalvo : jogadoresSalvos) {
             Carta carta = new Carta();
             carta.setAll(50);
             carta.setJogador(jogadorSalvo);
             cartaRepository.save(carta);
         }
-        return jogadoresSalvos;
+
+        return jogadoresSalvos.stream().map(JogadorResponseDTO::fromEntity).toList();
     }
 
     @Override
-    public Jogador buscarJogador(Integer idJogador){
-        return jogadorRepository.findById(idJogador).orElse(null);
+    public JogadorResponseDTO buscarJogador(Integer idJogador) {
+        return JogadorResponseDTO.fromEntity(jogadorRepository.findById(idJogador).orElse(null));
     }
 
     @Override
-    public List<Jogador> buscarJogadores(){
-        return jogadorRepository.findAll();
+    public List<JogadorResponseDTO> buscarJogadores() {
+        return jogadorRepository.findAll().stream().map(JogadorResponseDTO::fromEntity).toList();
     }
 
     @Override
-    public void deletarJogador(Integer idJogador){
+    @Transactional
+    public void deletarJogador(Integer idJogador) {
         jogadorRepository.deleteById(idJogador);
     }
-
 }
-

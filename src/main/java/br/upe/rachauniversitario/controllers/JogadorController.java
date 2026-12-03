@@ -1,36 +1,42 @@
 package br.upe.rachauniversitario.controllers;
 
-import br.upe.rachauniversitario.entities.Jogador;
+import br.upe.rachauniversitario.DTOs.JogadorDTOs.JogadorRequestDTO;
+import br.upe.rachauniversitario.DTOs.JogadorDTOs.JogadorResponseDTO;
 import br.upe.rachauniversitario.services.JogadorService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Controller;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/jogadores")
-@RequiredArgsConstructor
 public class JogadorController {
-    private final JogadorService jogadorService;
+
+    @Autowired
+    private JogadorService jogadorService;
+
     @GetMapping
-    public List<Jogador> buscarJogadores(){
+    public List<JogadorResponseDTO> buscarJogadores() {
         return jogadorService.buscarJogadores();
     }
+
     @GetMapping("/{id}")
-    public Jogador buscarJogador(@PathVariable Integer id){
+    public JogadorResponseDTO buscarJogador(@PathVariable Integer id) {
         return jogadorService.buscarJogador(id);
     }
+
     @PostMapping
-    public Jogador criarJogador(@RequestBody Jogador jogador){
+    public JogadorResponseDTO criarJogador(@RequestBody JogadorRequestDTO jogador) {
         return jogadorService.criarJogador(jogador);
     }
+
     @PostMapping("/bulk")
-    public List<Jogador> criarJogadores(@RequestBody List<Jogador> jogadores){
+    public List<JogadorResponseDTO> criarJogadores(@RequestBody List<JogadorRequestDTO> jogadores) {
         return jogadorService.criarJogadores(jogadores);
     }
+
     @DeleteMapping("/{id}")
-    public void deletarJogador(@PathVariable Integer id){
+    public void deletarJogador(@PathVariable Integer id) {
         jogadorService.deletarJogador(id);
     }
 }

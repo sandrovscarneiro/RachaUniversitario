@@ -32,8 +32,7 @@ public class EscalacaoServiceImpl implements EscalacaoService {
 
     @Override
     public EscalacaoResponseDTO buscarEscalacaoAtual() {
-        escalacaoRepository.findByRodada_RodadaAbertaTrue();
-        return null;
+        return EscalacaoResponseDTO.fromEntity(escalacaoRepository.findByRodada_RodadaAbertaTrue());
     }
 
     @Override

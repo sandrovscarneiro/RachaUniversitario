@@ -1,12 +1,14 @@
 package br.upe.rachauniversitario.services;
 
+import br.upe.rachauniversitario.DTOs.CartaDTOs.CartaResponseDTO;
 import br.upe.rachauniversitario.entities.Carta;
 
 import java.util.List;
 
 public interface CartaService {
+
     public Carta criarCarta(Carta carta);
-    public Carta buscarCarta(Integer id);
-    public List<Carta> buscarCartas();
-    public List<Carta> criarRankingCartas();
+    public CartaResponseDTO buscarCarta(Integer id);
+    public List<CartaResponseDTO> buscarCartas();
+    public List<CartaResponseDTO> criarRankingCartas();
 }
