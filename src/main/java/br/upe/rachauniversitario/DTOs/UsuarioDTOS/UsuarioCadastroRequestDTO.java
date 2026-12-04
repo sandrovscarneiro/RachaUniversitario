@@ -5,11 +5,11 @@ import br.upe.rachauniversitario.enums.Perfil;
 
 import java.time.LocalDateTime;
 
-public record UsuarioCadastroRequestDTO(String email, String senha, String nome, Perfil perfil, String username) {
+public record UsuarioCadastroRequestDTO(String email, String senha, String nome, String username) {
     public Usuario toEntity(){
         Usuario usuario = new Usuario();
         usuario.setNome(nome);
-        usuario.setPerfil(perfil);
+        usuario.setPerfil(Perfil.USUARIO);
         usuario.setSenha(senha);
         usuario.setEmail(email);
         usuario.setUsername(username);

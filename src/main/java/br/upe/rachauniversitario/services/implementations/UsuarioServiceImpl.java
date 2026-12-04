@@ -4,9 +4,11 @@ import br.upe.rachauniversitario.DTOs.UsuarioDTOS.UsuarioCadastroRequestDTO;
 import br.upe.rachauniversitario.DTOs.UsuarioDTOS.UsuarioResponseDTO;
 import br.upe.rachauniversitario.entities.Usuario;
 import br.upe.rachauniversitario.repositories.UsuarioRepository;
+import br.upe.rachauniversitario.services.AutorizacaoService;
 import br.upe.rachauniversitario.services.UsuarioService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -17,6 +19,8 @@ import java.util.List;
 public class UsuarioServiceImpl implements UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final AutorizacaoService autorizacaoService;
 
     @Override
     public UsuarioResponseDTO cadastrarUsuario(UsuarioCadastroRequestDTO dto){
@@ -28,12 +32,13 @@ public class UsuarioServiceImpl implements UsuarioService {
         }
         if(dto.senha().length() < 8){
             throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
+                    HttpStatus.BAD_REQUEST,
                     "Sua senha não pode ter menos de 8 caracteres."
             );
         }
 
         Usuario usuario = dto.toEntity();
+        usuario.setSenha(passwordEncoder.encode(dto.senha()));
         usuarioRepository.save(usuario);
         return UsuarioResponseDTO.fromEntity(usuario);
 
@@ -47,7 +52,9 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Override
     public UsuarioResponseDTO buscarUsuario(Integer id){
-        Usuario usuario = usuarioRepository.findById(id).orElse(null);
+        autorizacaoService.exigirDono(id); // o próprio usuário ou administrador
+        Usuario usuario = usuarioRepository.findById(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado."));
         return UsuarioResponseDTO.fromEntity(usuario);
     }
 
@@ -65,16 +72,6 @@ public class UsuarioServiceImpl implements UsuarioService {
         usuarioRepository.deleteById(idUsuario);
     }
 
-    @Override
-    public UsuarioResponseDTO autenticarUsuario(String email, String senha){
-        Usuario usuario = usuarioRepository.findByEmail(email);
-        if(usuario != null && usuario.getSenha().equals(senha)){
-            System.out.println("Autenticado");
-            return UsuarioResponseDTO.fromEntity(usuario);
 
-        }
-        System.out.println("Erro");
-        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos");
-    }
 
 }

@@ -1,5 +1,8 @@
 package br.upe.rachauniversitario.DTOs.UsuarioDTOS;
 
-public record UsuarioLoginRequestDTO(String email, String senha) {
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+
+public record UsuarioLoginRequestDTO(@Email @NotBlank String email, @NotBlank String senha) {
 
 }

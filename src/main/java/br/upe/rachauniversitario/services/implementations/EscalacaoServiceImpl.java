@@ -10,6 +10,7 @@ import br.upe.rachauniversitario.entities.TimeFantasy;
 import br.upe.rachauniversitario.enums.Formacao;
 import br.upe.rachauniversitario.enums.StatusJogador;
 import br.upe.rachauniversitario.repositories.EscalacaoRepository;
+import br.upe.rachauniversitario.services.AutorizacaoService;
 import br.upe.rachauniversitario.services.EscalacaoService;
 import br.upe.rachauniversitario.services.JogadorService;
 import br.upe.rachauniversitario.services.RodadaJogadorService;
@@ -35,6 +36,7 @@ public class EscalacaoServiceImpl implements EscalacaoService {
     private final TimeFantasyService timeFantasyService;
     private final RodadaService rodadaService;
     private final RodadaJogadorService rodadaJogadorService;
+    private final AutorizacaoService autorizacaoService;
 
     @Override
     @Transactional
@@ -47,6 +49,7 @@ public class EscalacaoServiceImpl implements EscalacaoService {
         }
 
         TimeFantasy time = timeFantasyService.buscarEntidade(dto.idTime());
+        autorizacaoService.exigirDono(time.getUsuario().getIdUsuario());
         Rodada rodada = rodadaService.buscarRodadaAtualEntidade();
 
         if (escalacaoRepository.findByTimeFantasy_IdTimeAndRodada_RodadaAbertaTrue(dto.idTime()).isPresent()) {
@@ -78,7 +81,8 @@ public class EscalacaoServiceImpl implements EscalacaoService {
     @Transactional
     public EscalacaoResponseDTO escalarJogador(Integer idTime, Integer idJogador) {
         // Trava o time logo no início: chamadas simultâneas (duplo clique) ficam em fila
-        timeFantasyService.buscarEntidadeComLock(idTime);
+        TimeFantasy time = timeFantasyService.buscarEntidadeComLock(idTime);
+        autorizacaoService.exigirDono(time.getUsuario().getIdUsuario());
 
         Escalacao escalacao = buscarEscalacaoAbertaDoTime(idTime);
         Jogador jogador = jogadorService.buscarEntidade(idJogador);
@@ -117,7 +121,8 @@ public class EscalacaoServiceImpl implements EscalacaoService {
     @Override
     @Transactional
     public EscalacaoResponseDTO removerJogador(Integer idTime, Integer idJogador) {
-        timeFantasyService.buscarEntidadeComLock(idTime);
+        TimeFantasy time = timeFantasyService.buscarEntidadeComLock(idTime);
+        autorizacaoService.exigirDono(time.getUsuario().getIdUsuario());
 
         Escalacao escalacao = buscarEscalacaoAbertaDoTime(idTime);
         Jogador jogador = escalacao.getJogadores().stream()

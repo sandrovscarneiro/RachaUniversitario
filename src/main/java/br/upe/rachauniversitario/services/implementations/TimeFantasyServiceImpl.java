@@ -5,6 +5,7 @@ import br.upe.rachauniversitario.entities.TimeFantasy;
 import br.upe.rachauniversitario.repositories.TemporadaRepository;
 import br.upe.rachauniversitario.repositories.TimeFantasyRepository;
 import br.upe.rachauniversitario.repositories.UsuarioRepository;
+import br.upe.rachauniversitario.services.AutorizacaoService;
 import br.upe.rachauniversitario.services.TimeFantasyService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -28,9 +29,13 @@ public class TimeFantasyServiceImpl implements TimeFantasyService {
     @Autowired
     private TemporadaRepository temporadaRepository;
 
+    @Autowired
+    private AutorizacaoService autorizacaoService;
+
     @Override
     @Transactional
     public TimeFantasyResponseDTO criarTime(String nome, Integer idUsuario) {
+        autorizacaoService.exigirDono(idUsuario); // só cria time para o próprio usuário
         if (!timeFantasyRepository.existsByUsuarioIdUsuario(idUsuario)) {
             TimeFantasy time = new TimeFantasy();
             time.setNome(nome);

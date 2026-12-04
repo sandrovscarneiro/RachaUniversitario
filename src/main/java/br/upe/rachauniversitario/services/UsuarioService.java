@@ -12,5 +12,5 @@ public interface UsuarioService {
     public UsuarioResponseDTO buscarUsuarioEmail(String email);
     public List<UsuarioResponseDTO> buscarUsuarios();
     public void deletarUsuario(Integer idUsuario);
-    public UsuarioResponseDTO autenticarUsuario(String email, String senha);
+
 }
