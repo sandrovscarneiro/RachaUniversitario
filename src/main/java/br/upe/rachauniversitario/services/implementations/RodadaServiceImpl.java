@@ -20,11 +20,16 @@ public class RodadaServiceImpl implements RodadaService {
         return rodadaRepository.findAll().stream().map(RodadaResponseDTO::fromEntity).toList();
     }
     public RodadaResponseDTO buscarRodadaAtual(){
+        return RodadaResponseDTO.fromEntity(buscarRodadaAtualEntidade());
+    }
+
+    @Override
+    public Rodada buscarRodadaAtualEntidade(){
         Rodada rodada = rodadaRepository.findByRodadaAberta(true);
         if(rodada == null){
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Nenhuma rodada aberta no momento.");
         }
-        return RodadaResponseDTO.fromEntity(rodada);
+        return rodada;
     }
 
     public RodadaResponseDTO criarRodada(){

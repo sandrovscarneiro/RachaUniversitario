@@ -8,8 +8,10 @@ import br.upe.rachauniversitario.repositories.CartaRepository;
 import br.upe.rachauniversitario.repositories.JogadorRepository;
 import br.upe.rachauniversitario.services.JogadorService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -60,6 +62,12 @@ public class JogadorServiceImpl implements JogadorService {
     @Override
     public List<JogadorResponseDTO> buscarJogadores() {
         return jogadorRepository.findAll().stream().map(JogadorResponseDTO::fromEntity).toList();
+    }
+
+    @Override
+    public Jogador buscarEntidade(Integer idJogador) {
+        return jogadorRepository.findById(idJogador).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Jogador não encontrado."));
     }
 
     @Override

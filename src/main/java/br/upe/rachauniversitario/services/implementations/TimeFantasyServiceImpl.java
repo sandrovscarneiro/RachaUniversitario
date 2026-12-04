@@ -62,6 +62,12 @@ public class TimeFantasyServiceImpl implements TimeFantasyService {
     }
 
     @Override
+    public TimeFantasy buscarEntidade(Integer idTime) {
+        return timeFantasyRepository.findById(idTime).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Time não encontrado."));
+    }
+
+    @Override
     @Transactional
     public void deletarTime(Integer idTime) {
         timeFantasyRepository.deleteById(idTime);
