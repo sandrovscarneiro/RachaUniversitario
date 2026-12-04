@@ -16,4 +16,5 @@ public interface RodadaJogadorService {
     public RodadaJogador obterOuCriarEntidade(Rodada rodada, Integer idJogador);
     public BigDecimal valorNaRodada(Rodada rodada, Integer idJogador);
     public Map<Integer, BigDecimal> apurarPontos(Rodada rodada);
+    public void garantirMercado(Rodada rodada);
 }

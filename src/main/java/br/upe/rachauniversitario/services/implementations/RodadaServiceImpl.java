@@ -1,6 +1,7 @@
 package br.upe.rachauniversitario.services.implementations;
 
 import br.upe.rachauniversitario.DTOs.RodadaDTOS.RodadaResponseDTO;
+import br.upe.rachauniversitario.DTOs.RodadaJogadorDTOs.RodadaJogadorResponseDTO;
 import br.upe.rachauniversitario.entities.Rodada;
 import br.upe.rachauniversitario.repositories.RodadaRepository;
 import br.upe.rachauniversitario.services.RodadaJogadorService;
@@ -74,6 +75,17 @@ public class RodadaServiceImpl implements RodadaService {
         rodadaJogadorService.gerarRodada(salva, anterior);
 
         return RodadaResponseDTO.fromEntity(salva);
+    }
+
+    /** Mercado da rodada. Numa rodada aberta, garante o preço de todos os jogadores antes de listar. */
+    @Override
+    @Transactional
+    public List<RodadaJogadorResponseDTO> buscarMercado(Integer idRodada) {
+        Rodada rodada = buscarRodadaEntidade(idRodada);
+        if (Boolean.TRUE.equals(rodada.getRodadaAberta())) {
+            rodadaJogadorService.garantirMercado(rodada);
+        }
+        return rodadaJogadorService.listarPorRodada(idRodada);
     }
 
     @Override

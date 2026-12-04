@@ -21,6 +21,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -114,6 +116,26 @@ public class RodadaJogadorServiceImpl implements RodadaJogadorService {
         }
         rodadaJogadorRepository.saveAll(registros);
         return pontosPorJogador;
+    }
+
+    /**
+     * Cria o preço, para a rodada, dos jogadores cadastrados depois da abertura.
+     * Sem isso, eles não aparecem no mercado até alguém tentar escalá-los.
+     */
+    @Override
+    @Transactional
+    public void garantirMercado(Rodada rodada) {
+        Set<Integer> comRegistro = rodadaJogadorRepository.findByRodada_IdRodada(rodada.getIdRodada()).stream()
+                .map(rj -> rj.getJogador().getIdJogador())
+                .collect(Collectors.toSet());
+
+        List<RodadaJogador> novos = new ArrayList<>();
+        for (Jogador jogador : jogadorService.listarEntidades()) {
+            if (!comRegistro.contains(jogador.getIdJogador())) {
+                novos.add(criar(rodada, jogador, precoPorCarta(jogador)));
+            }
+        }
+        rodadaJogadorRepository.saveAll(novos);
     }
 
     private BigDecimal precoPorCarta(Jogador jogador) {
