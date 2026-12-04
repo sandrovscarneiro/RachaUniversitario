@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface RodadaRepository extends JpaRepository<Rodada, Integer> {
     public Rodada findByRodadaAberta(Boolean rodadaAberta);
+    public Rodada findByNumero(Integer numero);
 
     @Query("SELECT COALESCE(MAX(r.numero), 0) FROM Rodada r")
     Integer findMaxNumero();

@@ -3,10 +3,12 @@ package br.upe.rachauniversitario.services.implementations;
 import br.upe.rachauniversitario.DTOs.RodadaDTOS.RodadaResponseDTO;
 import br.upe.rachauniversitario.entities.Rodada;
 import br.upe.rachauniversitario.repositories.RodadaRepository;
+import br.upe.rachauniversitario.services.RodadaJogadorService;
 import br.upe.rachauniversitario.services.RodadaService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
@@ -15,35 +17,70 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class RodadaServiceImpl implements RodadaService {
-    final RodadaRepository rodadaRepository;
-    public List<RodadaResponseDTO> buscarRodadas(){
+
+    private final RodadaRepository rodadaRepository;
+    private final RodadaJogadorService rodadaJogadorService;
+
+    @Override
+    public List<RodadaResponseDTO> buscarRodadas() {
         return rodadaRepository.findAll().stream().map(RodadaResponseDTO::fromEntity).toList();
     }
-    public RodadaResponseDTO buscarRodadaAtual(){
+
+    @Override
+    public RodadaResponseDTO buscarRodadaAtual() {
         return RodadaResponseDTO.fromEntity(buscarRodadaAtualEntidade());
     }
 
     @Override
-    public Rodada buscarRodadaAtualEntidade(){
+    public RodadaResponseDTO buscarRodada(Integer idRodada) {
+        return RodadaResponseDTO.fromEntity(buscarRodadaEntidade(idRodada));
+    }
+
+    @Override
+    public Rodada buscarRodadaAtualEntidade() {
         Rodada rodada = rodadaRepository.findByRodadaAberta(true);
-        if(rodada == null){
+        if (rodada == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Nenhuma rodada aberta no momento.");
         }
         return rodada;
     }
 
-    public RodadaResponseDTO criarRodada(){
-        Rodada rodadaAtual = rodadaRepository.findByRodadaAberta(true);
-        if(rodadaAtual != null){
-            rodadaAtual.setRodadaAberta(false);
-            rodadaAtual.setDataFim(LocalDateTime.now());
-            rodadaRepository.save(rodadaAtual);
+    @Override
+    public Rodada buscarRodadaEntidade(Integer idRodada) {
+        return rodadaRepository.findById(idRodada).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Rodada não encontrada."));
+    }
+
+    /**
+     * Abre uma nova rodada e gera o preço de todos os jogadores para ela.
+     * Não fecha a anterior: o fechamento é feito por ApuracaoService.
+     */
+    @Override
+    @Transactional
+    public RodadaResponseDTO abrirRodada() {
+        if (rodadaRepository.findByRodadaAberta(true) != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Já existe uma rodada aberta. Feche-a antes de abrir outra.");
         }
-        Rodada novaRodada = new Rodada();
-        novaRodada.setDataInicio(LocalDateTime.now());
-        novaRodada.setNumero(rodadaRepository.findMaxNumero()+1);
-        novaRodada.setRodadaAberta(true);
-        rodadaRepository.save(novaRodada);
-        return RodadaResponseDTO.fromEntity(novaRodada);
+
+        int numero = rodadaRepository.findMaxNumero() + 1;
+        Rodada nova = new Rodada();
+        nova.setNumero(numero);
+        nova.setDataInicio(LocalDateTime.now());
+        nova.setRodadaAberta(true);
+        Rodada salva = rodadaRepository.save(nova);
+
+        Rodada anterior = rodadaRepository.findByNumero(numero - 1);
+        rodadaJogadorService.gerarRodada(salva, anterior);
+
+        return RodadaResponseDTO.fromEntity(salva);
+    }
+
+    @Override
+    @Transactional
+    public void encerrarRodada(Rodada rodada) {
+        rodada.setRodadaAberta(false);
+        rodada.setDataFim(LocalDateTime.now());
+        rodadaRepository.save(rodada);
     }
 }

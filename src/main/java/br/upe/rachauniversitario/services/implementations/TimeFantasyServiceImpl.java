@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 
 @Service
@@ -33,7 +34,7 @@ public class TimeFantasyServiceImpl implements TimeFantasyService {
         if (!timeFantasyRepository.existsByUsuarioIdUsuario(idUsuario)) {
             TimeFantasy time = new TimeFantasy();
             time.setNome(nome);
-            time.setOrcamento(BigDecimal.valueOf(75));
+            time.setOrcamento(new BigDecimal("75.00"));
             time.setPontuacaoTotal((float) 0);
             time.setUsuario(usuarioRepository.findById(idUsuario).orElseThrow());
             time.setTemporada(temporadaRepository.findByTemporadaAberta(true));
@@ -65,6 +66,39 @@ public class TimeFantasyServiceImpl implements TimeFantasyService {
     public TimeFantasy buscarEntidade(Integer idTime) {
         return timeFantasyRepository.findById(idTime).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.NOT_FOUND, "Time não encontrado."));
+    }
+
+    @Override
+    public TimeFantasy buscarEntidadeComLock(Integer idTime) {
+        return timeFantasyRepository.findComLockById(idTime).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Time não encontrado."));
+    }
+
+    @Override
+    @Transactional
+    public TimeFantasyResponseDTO debitarOrcamento(Integer idTime, BigDecimal valor) {
+        TimeFantasy time = buscarEntidadeComLock(idTime);
+        if (time.getOrcamento().compareTo(valor) < 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Orçamento insuficiente para este jogador.");
+        }
+        time.setOrcamento(time.getOrcamento().subtract(valor).setScale(2, RoundingMode.HALF_UP));
+        return TimeFantasyResponseDTO.fromEntity(timeFantasyRepository.save(time));
+    }
+
+    @Override
+    @Transactional
+    public TimeFantasyResponseDTO creditarOrcamento(Integer idTime, BigDecimal valor) {
+        TimeFantasy time = buscarEntidadeComLock(idTime);
+        time.setOrcamento(time.getOrcamento().add(valor).setScale(2, RoundingMode.HALF_UP));
+        return TimeFantasyResponseDTO.fromEntity(timeFantasyRepository.save(time));
+    }
+
+    @Override
+    @Transactional
+    public TimeFantasyResponseDTO somarPontuacao(Integer idTime, Float pontos) {
+        TimeFantasy time = buscarEntidadeComLock(idTime);
+        time.setPontuacaoTotal(time.getPontuacaoTotal() + pontos);
+        return TimeFantasyResponseDTO.fromEntity(timeFantasyRepository.save(time));
     }
 
     @Override

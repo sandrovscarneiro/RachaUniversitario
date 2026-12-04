@@ -16,4 +16,5 @@ public interface JogadorService {
     public void deletarJogador(Integer idJogador);
     // Uso interno entre services (nunca expor em controller)
     public Jogador buscarEntidade(Integer idJogador);
+    public List<Jogador> listarEntidades();
 }

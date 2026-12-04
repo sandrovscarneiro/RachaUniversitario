@@ -11,4 +11,6 @@ public interface CartaService {
     public CartaResponseDTO buscarCarta(Integer id);
     public List<CartaResponseDTO> buscarCartas();
     public List<CartaResponseDTO> criarRankingCartas();
+    // Uso interno entre services (nunca expor em controller)
+    public Carta buscarEntidadePorJogador(Integer idJogador);
 }

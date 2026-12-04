@@ -71,6 +71,11 @@ public class JogadorServiceImpl implements JogadorService {
     }
 
     @Override
+    public List<Jogador> listarEntidades() {
+        return jogadorRepository.findAll();
+    }
+
+    @Override
     @Transactional
     public void deletarJogador(Integer idJogador) {
         jogadorRepository.deleteById(idJogador);
